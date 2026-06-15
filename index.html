@@ -1,570 +1,1321 @@
 <!DOCTYPE html>
-<html lang="en" class="scroll-smooth">
+<html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Sundaresan Ravi | Academic Portfolio</title>
-    
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    
-    <!-- Lucide Icons -->
-    <script src="https://unpkg.com/lucide@latest"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sundaresan Ravi — Computational Chemist / Cheminformatician</title>
 
-    <!-- Google Fonts: Inter -->
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
 
-    <script>
-        tailwind.config = {
-            darkMode: 'class',
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['Inter', 'sans-serif'],
-                    },
-                    colors: {
-                        brand: {
-                            50: '#eef2ff',
-                            100: '#e0e7ff',
-                            500: '#6366f1',
-                            600: '#4f46e5',
-                            900: '#312e81',
-                        }
-                    }
-                }
-            }
-        }
-    </script>
-    <style>
-        body {
-            font-family: 'Inter', sans-serif;
-            overflow-x: hidden;
-        }
-        
-        /* Custom scrollbar */
-        ::-webkit-scrollbar {
-            width: 8px;
-        }
-        ::-webkit-scrollbar-track {
-            background: transparent;
-        }
-        ::-webkit-scrollbar-thumb {
-            background: #cbd5e1;
-            border-radius: 10px;
-        }
-        .dark ::-webkit-scrollbar-thumb {
-            background: #475569;
-        }
-        ::-webkit-scrollbar-thumb:hover {
-            background: #94a3b8;
-        }
-        
-        /* Tab transition utilities */
-        .tab-content {
-            display: none;
-            opacity: 0;
-            transform: translateY(10px);
-            transition: opacity 0.4s ease, transform 0.4s ease;
-        }
-        .tab-content.active {
-            display: block;
-            opacity: 1;
-            transform: translateY(0);
-        }
+<style>
+  :root{
+    --bg:#0b0e0c;
+    --bg-soft:#111512;
+    --panel:#151b17;
+    --line:#23302a;
+    --ink:#e9efe9;
+    --ink-dim:#9bb0a3;
+    --ink-faint:#5d706a;
+    --accent:#7ce0a0;      /* phosphor green */
+    --accent-dim:#3f7a5b;
+    --amber:#f0b35f;       /* warm secondary */
+    --blue:#7fb8e0;        /* tertiary */
+    --radius:14px;
+  }
 
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(5px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html{scroll-behavior:smooth;}
 
-        /* Prevent flash on load */
-        .prevent-transition * {
-            transition: none !important;
-        }
-    </style>
-    <script>
-        // Check local storage for dark mode on load
-        if (localStorage.theme === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
-            document.documentElement.classList.add('dark');
-        } else {
-            document.documentElement.classList.remove('dark');
-        }
-    </script>
+  body{
+    font-family:'Space Grotesk', sans-serif;
+    background:var(--bg);
+    color:var(--ink);
+    line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+    overflow-x:hidden;
+    min-height: 100vh;
+  }
+
+  /* subtle dot-grid backdrop, like graph paper for a notebook */
+  body::before{
+    content:'';
+    position:fixed; inset:0;
+    background-image:
+      radial-gradient(circle at 1px 1px, rgba(124,224,160,0.06) 1px, transparent 1px);
+    background-size:28px 28px;
+    pointer-events:none;
+    z-index:0;
+  }
+
+  ::selection{background:var(--accent); color:#0b0e0c;}
+
+  ::-webkit-scrollbar{width:10px;}
+  ::-webkit-scrollbar-track{background:var(--bg);}
+  ::-webkit-scrollbar-thumb{background:var(--line); border-radius:10px;}
+  ::-webkit-scrollbar-thumb:hover{background:var(--accent-dim);}
+
+  .mono{font-family:'JetBrains Mono', monospace;}
+
+  /* ============ LAYOUT ============ */
+  .wrap{max-width:1140px; margin:0 auto; padding:0 24px; position:relative; z-index:1;}
+
+  /* TAB VIEW STYLES */
+  .view-section { display: none; }
+  .view-section.active { display: block; animation: fadeIn 0.4s ease forwards; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ============ NAV ============ */
+  nav{
+    position:sticky; top:0; z-index:50;
+    background:rgba(11,14,12,0.78);
+    backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--line);
+  }
+  nav .wrap{
+    display:flex; align-items:center; justify-content:space-between;
+    height:64px;
+  }
+  .logo{
+    font-family:'JetBrains Mono', monospace;
+    font-weight:700; font-size:1.05rem;
+    color:var(--ink); text-decoration:none;
+    display:flex; align-items:center; gap:10px;
+    letter-spacing:0.02em;
+  }
+  .logo .tile{
+    width:30px; height:30px; border:1px solid var(--accent);
+    border-radius:6px; display:flex; align-items:center; justify-content:center;
+    font-size:0.8rem; color:var(--accent); font-weight:700;
+    box-shadow:0 0 14px rgba(124,224,160,0.18);
+  }
+  .navlinks{display:flex; gap:28px; align-items:center;}
+  .navlinks a{
+    color:var(--ink-dim); text-decoration:none; font-size:0.92rem;
+    font-weight:500; transition:color 0.25s ease; position:relative;
+    cursor:pointer;
+  }
+  .navlinks a:hover{color:var(--accent);}
+  .navlinks a::after{
+    content:''; position:absolute; left:0; bottom:-6px; width:0; height:1px;
+    background:var(--accent); transition:width 0.25s ease;
+  }
+  .navlinks a:hover::after{width:100%;}
+  .navlinks a.active{color:var(--accent);}
+  .navlinks a.active::after{width:100%;}
+  @media (max-width:760px){
+    .navlinks{display:none;}
+  }
+
+  /* ============ HERO ============ */
+  .hero{
+    position:relative;
+    padding:90px 0 70px;
+    overflow:hidden;
+  }
+  .hero .wrap{
+    display:grid;
+    grid-template-columns:1.15fr 0.85fr;
+    gap:48px;
+    align-items:center;
+  }
+  @media (max-width:880px){
+    .hero .wrap{grid-template-columns:1fr; gap:40px;}
+    .hero{padding:50px 0 40px;}
+  }
+
+  .eyebrow{
+    font-family:'JetBrains Mono', monospace;
+    font-size:0.78rem;
+    letter-spacing:0.22em;
+    text-transform:uppercase;
+    color:var(--accent);
+    display:flex; align-items:center; gap:10px;
+    margin-bottom:22px;
+  }
+  .eyebrow .pulse-dot{
+    width:8px; height:8px; border-radius:50%;
+    background:var(--accent);
+    box-shadow:0 0 0 0 rgba(124,224,160,0.6);
+    animation:pulse 2.4s infinite;
+  }
+  @keyframes pulse{
+    0%{box-shadow:0 0 0 0 rgba(124,224,160,0.55);}
+    70%{box-shadow:0 0 0 8px rgba(124,224,160,0);}
+    100%{box-shadow:0 0 0 0 rgba(124,224,160,0);}
+  }
+
+  .hero h1{
+    font-size:clamp(2.4rem, 5.2vw, 3.9rem);
+    font-weight:700;
+    letter-spacing:-0.02em;
+    line-height:1.08;
+    margin-bottom:18px;
+  }
+  .hero h1 .accentword{
+    color:var(--accent);
+    position:relative;
+    white-space:nowrap;
+  }
+  .hero .role{
+    font-size:1.18rem;
+    color:var(--ink-dim);
+    margin-bottom:24px;
+    max-width:560px;
+  }
+  .hero .role strong{color:var(--ink); font-weight:600;}
+
+  .hero-meta{
+    display:flex; flex-wrap:wrap; gap:12px;
+    margin-bottom:32px;
+  }
+  .meta-chip{
+    font-family:'JetBrains Mono', monospace;
+    font-size:0.78rem;
+    border:1px solid var(--line);
+    background:var(--panel);
+    color:var(--ink-dim);
+    padding:7px 12px;
+    border-radius:8px;
+    display:flex; align-items:center; gap:7px;
+  }
+  .meta-chip svg{width:14px; height:14px; flex-shrink:0; stroke:var(--accent);}
+
+  .hero-cta{display:flex; gap:14px; flex-wrap:wrap;}
+  .btn{
+    font-family:'JetBrains Mono', monospace;
+    font-weight:600; font-size:0.88rem;
+    padding:13px 24px;
+    border-radius:9px;
+    text-decoration:none;
+    display:inline-flex; align-items:center; gap:9px;
+    transition:transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+    border:1px solid transparent;
+    cursor:pointer;
+  }
+  .btn-primary{
+    background:var(--accent); color:#0b0e0c;
+    box-shadow:0 0 0 rgba(124,224,160,0);
+  }
+  .btn-primary:hover{
+    transform:translateY(-2px);
+    box-shadow:0 8px 24px rgba(124,224,160,0.25);
+  }
+  .btn-ghost{
+    background:transparent; color:var(--ink);
+    border-color:var(--line);
+  }
+  .btn-ghost:hover{
+    border-color:var(--accent);
+    color:var(--accent);
+    transform:translateY(-2px);
+  }
+  .btn svg{width:16px; height:16px;}
+
+  /* ============ HERO MOLECULE VISUAL ============ */
+  .hero-visual{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:24px;
+  }
+  .profile-photo{
+    width:160px;
+    height:160px;
+    border-radius:24px;
+    overflow:hidden;
+    border:1px solid var(--line);
+    background:var(--panel);
+    box-shadow:0 0 0 1px var(--accent-dim), 0 12px 32px rgba(124,224,160,0.12);
+    flex-shrink:0;
+  }
+  .profile-photo img{
+    width:100%; height:100%; object-fit:cover; display:block;
+  }
+  .molecule-stage{
+    position:relative;
+    aspect-ratio:1/1;
+    max-width:440px;
+    margin:0 auto;
+  }
+  .molecule-stage svg{width:100%; height:100%; display:block; overflow:visible;}
+
+  .orbit-ring{
+    stroke:var(--line);
+    stroke-width:1;
+    fill:none;
+  }
+  .bond{
+    stroke:var(--ink-faint);
+    stroke-width:2;
+    stroke-linecap:round;
+  }
+  .atom{
+    transition:r 0.3s ease;
+  }
+  .atom-C{fill:var(--ink-dim); stroke:var(--bg); stroke-width:3;}
+  .atom-N{fill:var(--blue); stroke:var(--bg); stroke-width:3;}
+  .atom-O{fill:var(--amber); stroke:var(--bg); stroke-width:3;}
+  .atom-core{fill:var(--accent); stroke:var(--bg); stroke-width:4;}
+
+  .spin-slow{
+    animation:spin 60s linear infinite;
+    transform-origin:center;
+  }
+  .spin-slow-rev{
+    animation:spin 80s linear infinite reverse;
+    transform-origin:center;
+  }
+  @keyframes spin{
+    from{transform:rotate(0deg);}
+    to{transform:rotate(360deg);}
+  }
+
+  .float{
+    animation:floaty 6s ease-in-out infinite;
+  }
+  .float-delay{
+    animation:floaty 7s ease-in-out infinite;
+    animation-delay:1.2s;
+  }
+  @keyframes floaty{
+    0%,100%{transform:translateY(0);}
+    50%{transform:translateY(-10px);}
+  }
+
+  .label-tag{
+    font-family:'JetBrains Mono', monospace;
+    font-size:9px;
+    fill:var(--ink-faint);
+    letter-spacing:0.05em;
+  }
+
+  /* ============ SECTION GENERAL ============ */
+  section{
+    padding:64px 0;
+    border-top:1px solid var(--line);
+    position:relative;
+  }
+  .section-head{
+    display:flex; align-items:baseline; gap:16px;
+    margin-bottom:36px;
+    flex-wrap:wrap;
+  }
+  .section-tag{
+    font-family:'JetBrains Mono', monospace;
+    font-size:0.78rem;
+    color:var(--accent);
+    border:1px solid var(--accent-dim);
+    padding:4px 10px;
+    border-radius:6px;
+    letter-spacing:0.08em;
+  }
+  .section-head h2{
+    font-size:clamp(1.5rem, 3vw, 2.1rem);
+    font-weight:700;
+    letter-spacing:-0.01em;
+  }
+  .section-lede{
+    color:var(--ink-dim);
+    max-width:680px;
+    margin-bottom:36px;
+    font-size:1.02rem;
+  }
+
+  /* ============ ABOUT ============ */
+  .about-grid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:48px;
+    align-items:start;
+  }
+  @media (max-width:860px){
+    .about-grid{grid-template-columns:1fr;}
+  }
+  .about-text p{color:var(--ink-dim); margin-bottom:16px; font-size:1rem;}
+  .about-text p strong{color:var(--ink); font-weight:600;}
+
+  .stat-card{
+    background:var(--panel);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    padding:24px;
+  }
+  .stat-row{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:18px;
+    margin-bottom:18px;
+  }
+  .stat-row:last-child{margin-bottom:0;}
+  .stat-block{
+    border-left:2px solid var(--accent-dim);
+    padding-left:14px;
+  }
+  .stat-block .num{
+    font-family:'JetBrains Mono', monospace;
+    font-size:1.6rem; font-weight:700; color:var(--accent);
+    display:block; line-height:1.1;
+  }
+  .stat-block .lbl{
+    font-size:0.8rem; color:var(--ink-dim); margin-top:4px;
+  }
+
+  /* ============ TOOLBELT / PERIODIC TILES ============ */
+  .skills-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fill, minmax(110px,1fr));
+    gap:12px;
+  }
+  .skill-tile{
+    background:var(--panel);
+    border:1px solid var(--line);
+    border-radius:10px;
+    padding:14px 10px;
+    text-align:left;
+    transition:border-color 0.25s ease, transform 0.25s ease, background 0.25s ease;
+    cursor:default;
+    position:relative;
+    overflow:hidden;
+  }
+  .skill-tile:hover{
+    border-color:var(--accent);
+    transform:translateY(-4px);
+    background:rgba(124,224,160,0.05);
+  }
+  .skill-tile .sym{
+    font-family:'JetBrains Mono', monospace;
+    font-weight:700; font-size:1.15rem; color:var(--accent);
+    display:block; margin-bottom:6px;
+  }
+  .skill-tile .num{
+    font-family:'JetBrains Mono', monospace;
+    font-size:0.6rem; color:var(--ink-faint);
+    position:absolute; top:8px; right:10px;
+  }
+  .skill-tile .full{
+    font-size:0.74rem; color:var(--ink-dim); line-height:1.3;
+  }
+
+  /* ============ TIMELINE (Experience + Education) ============ */
+  .timeline{
+    position:relative;
+    margin-left:8px;
+    border-left:1px solid var(--line);
+    padding-left:32px;
+  }
+  .tl-item{position:relative; padding-bottom:38px;}
+  .tl-item:last-child{padding-bottom:0;}
+  .tl-item::before{
+    content:'';
+    position:absolute; left:-37px; top:4px;
+    width:13px; height:13px; border-radius:50%;
+    background:var(--bg);
+    border:2px solid var(--accent);
+  }
+  .tl-head{
+    display:flex; justify-content:space-between; align-items:baseline;
+    flex-wrap:wrap; gap:8px; margin-bottom:6px;
+  }
+  .tl-head h3{font-size:1.08rem; font-weight:700;}
+  .tl-date{
+    font-family:'JetBrains Mono', monospace;
+    font-size:0.76rem; color:var(--ink-faint);
+    border:1px solid var(--line); padding:3px 9px; border-radius:6px;
+    white-space:nowrap;
+  }
+  .tl-org{color:var(--accent); font-size:0.92rem; font-weight:600; margin-bottom:8px;}
+  .tl-body{color:var(--ink-dim); font-size:0.94rem;}
+  .tl-body ul{list-style:none; margin-top:8px;}
+  .tl-body li{
+    padding-left:18px; position:relative; margin-bottom:6px;
+  }
+  .tl-body li::before{
+    content:'›'; position:absolute; left:0; color:var(--accent); font-weight:700;
+  }
+  .tl-meta-line{
+    display:flex; gap:12px; flex-wrap:wrap; margin-top:6px;
+    font-family:'JetBrains Mono', monospace; font-size:0.74rem; color:var(--ink-faint);
+  }
+  .tl-meta-line .gpa{color:var(--accent);}
+
+  /* ============ PROJECTS ============ */
+  .project-grid{
+    display:grid;
+    grid-template-columns:repeat(2,1fr);
+    gap:20px;
+  }
+  @media (max-width:760px){
+    .project-grid{grid-template-columns:1fr;}
+  }
+  .project-card{
+    background:var(--panel);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    padding:26px;
+    display:flex; flex-direction:column;
+    transition:border-color 0.3s ease, transform 0.3s ease;
+    position:relative;
+    overflow:hidden;
+  }
+  .project-card::before{
+    content:'';
+    position:absolute; top:0; left:0; right:0; height:2px;
+    background:linear-gradient(90deg, var(--accent), transparent);
+    opacity:0; transition:opacity 0.3s ease;
+  }
+  .project-card:hover{border-color:var(--accent-dim); transform:translateY(-4px);}
+  .project-card:hover::before{opacity:1;}
+  .project-top{
+    display:flex; justify-content:space-between; align-items:flex-start;
+    margin-bottom:14px; gap:12px;
+  }
+  .project-card h3{font-size:1.08rem; font-weight:700; line-height:1.35;}
+  .badge{
+    font-family:'JetBrains Mono', monospace;
+    font-size:0.7rem; padding:4px 9px; border-radius:6px;
+    white-space:nowrap; flex-shrink:0;
+  }
+  .badge-active{background:rgba(124,224,160,0.12); color:var(--accent); border:1px solid var(--accent-dim);}
+  .badge-done{background:transparent; color:var(--ink-faint); border:1px solid var(--line);}
+  .project-card ul{list-style:none; color:var(--ink-dim); font-size:0.9rem; flex-grow:1;}
+  .project-card li{padding-left:18px; position:relative; margin-bottom:8px;}
+  .project-card li::before{content:'›'; position:absolute; left:0; color:var(--accent); font-weight:700;}
+  .project-tags{display:flex; gap:8px; flex-wrap:wrap; margin-top:16px;}
+  .project-tags span{
+    font-family:'JetBrains Mono', monospace; font-size:0.68rem;
+    color:var(--ink-faint); border:1px solid var(--line);
+    padding:3px 8px; border-radius:5px;
+  }
+
+  /* ============ CONFERENCES / TALKS ============ */
+  .talk-list{display:flex; flex-direction:column; gap:0;}
+  .talk-row{
+    display:flex; justify-content:space-between; align-items:flex-start;
+    gap:16px; padding:18px 0; border-bottom:1px solid var(--line);
+    flex-wrap:wrap;
+  }
+  .talk-row:last-child{border-bottom:none;}
+  .talk-left{display:flex; gap:14px; align-items:flex-start;}
+  .talk-icon{
+    width:34px; height:34px; border-radius:8px; border:1px solid var(--line);
+    background:var(--panel); display:flex; align-items:center; justify-content:center;
+    flex-shrink:0; margin-top:2px;
+  }
+  .talk-icon svg{width:16px; height:16px; stroke:var(--accent);}
+  .talk-title{font-weight:600; font-size:0.95rem; margin-bottom:3px;}
+  .talk-org{font-size:0.85rem; color:var(--accent);}
+  .talk-date{
+    font-family:'JetBrains Mono', monospace; font-size:0.78rem; color:var(--ink-faint);
+    white-space:nowrap;
+  }
+
+  /* ============ CERTS ============ */
+  .cert-grid{display:grid; grid-template-columns:repeat(2,1fr); gap:16px;}
+  @media (max-width:640px){.cert-grid{grid-template-columns:1fr;}}
+  .cert-card{
+    background:var(--panel); border:1px solid var(--line); border-radius:var(--radius);
+    padding:18px 20px; display:flex; gap:14px; align-items:flex-start;
+  }
+  .cert-icon{
+    width:32px; height:32px; border-radius:50%; flex-shrink:0;
+    border:1px solid var(--accent-dim); display:flex; align-items:center; justify-content:center;
+  }
+  .cert-icon svg{width:15px; height:15px; stroke:var(--accent);}
+  .cert-title{font-weight:600; font-size:0.92rem; margin-bottom:3px;}
+  .cert-sub{font-family:'JetBrains Mono', monospace; font-size:0.72rem; color:var(--ink-faint); letter-spacing:0.04em;}
+
+  /* ============ FOOTER / CONTACT ============ */
+  footer{
+    padding:60px 0 40px;
+    border-top:1px solid var(--line);
+    text-align:center;
+  }
+  footer h2{
+    font-size:clamp(1.8rem, 4vw, 2.6rem);
+    margin-bottom:14px;
+  }
+  footer .section-lede{margin:0 auto 32px;}
+  .contact-row{
+    display:flex; gap:16px; justify-content:center; flex-wrap:wrap;
+    margin-bottom:36px;
+  }
+  .icon-link{
+    width:48px; height:48px; border-radius:50%;
+    border:1px solid var(--line); background:var(--panel);
+    display:flex; align-items:center; justify-content:center;
+    color:var(--ink-dim); text-decoration:none;
+    transition:all 0.25s ease;
+  }
+  .icon-link:hover{
+    border-color:var(--accent); color:var(--accent);
+    transform:translateY(-3px);
+    box-shadow:0 6px 18px rgba(124,224,160,0.18);
+  }
+  .icon-link svg{width:20px; height:20px;}
+  .copyright{
+    font-family:'JetBrains Mono', monospace;
+    font-size:0.76rem; color:var(--ink-faint);
+  }
+
+  /* generic icon sizing for inline svgs */
+  .ic{stroke:currentColor; fill:none; stroke-width:2; stroke-linecap:round; stroke-linejoin:round;}
+
+  /* scroll reveal */
+  .reveal{
+    opacity:0; transform:translateY(24px);
+    transition:opacity 0.7s ease, transform 0.7s ease;
+  }
+  .reveal.in{opacity:1; transform:translateY(0);}
+
+  @media (prefers-reduced-motion: reduce){
+    *{animation:none !important; transition:none !important;}
+  }
+
+  /* =========================================
+     BLOG STYLES
+  ========================================= */
+  .blog-header{
+    padding:64px 0 40px;
+    border-bottom:1px solid var(--line);
+  }
+  .blog-header .section-tag{
+    display:inline-block;
+    margin-bottom:18px;
+  }
+  .blog-header h1{
+    font-size:clamp(2rem, 4.5vw, 3.2rem);
+    font-weight:700;
+    letter-spacing:-0.02em;
+    margin-bottom:14px;
+  }
+  .blog-header h1 .accentword{color:var(--accent);}
+  .blog-header p{
+    color:var(--ink-dim);
+    max-width:620px;
+    font-size:1.02rem;
+  }
+
+  .blog-layout{
+    display:grid;
+    grid-template-columns:260px 1fr;
+    gap:40px;
+    padding:48px 0 80px;
+    align-items:flex-start;
+  }
+  @media (max-width:860px){
+    .blog-layout{grid-template-columns:1fr; gap:32px;}
+  }
+
+  .blog-sidebar{
+    position:sticky;
+    top:88px;
+  }
+  @media (max-width:860px){
+    .blog-sidebar{position:relative; top:0;}
+  }
+  .sidebar-label{
+    font-family:'JetBrains Mono', monospace;
+    font-size:0.74rem;
+    letter-spacing:0.18em;
+    text-transform:uppercase;
+    color:var(--ink-faint);
+    margin-bottom:14px;
+  }
+  .topic-list{
+    display:flex;
+    flex-direction:column;
+    gap:6px;
+    margin-bottom:32px;
+  }
+  .topic-item{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:10px;
+    padding:10px 14px;
+    border-radius:8px;
+    border:1px solid transparent;
+    color:var(--ink-dim);
+    font-size:0.92rem;
+    font-weight:500;
+    cursor:default;
+    transition:border-color 0.25s ease, background 0.25s ease, color 0.25s ease;
+  }
+  .topic-item:hover{
+    border-color:var(--line);
+    background:var(--panel);
+    color:var(--ink);
+  }
+  .topic-count{
+    font-family:'JetBrains Mono', monospace;
+    font-size:0.7rem;
+    color:var(--ink-faint);
+    border:1px solid var(--line);
+    padding:2px 7px;
+    border-radius:5px;
+    flex-shrink:0;
+  }
+  .sidebar-meta{
+    border-top:1px solid var(--line);
+    padding-top:20px;
+    color:var(--ink-faint);
+    font-size:0.85rem;
+  }
+  .sidebar-meta a{
+    color:var(--accent);
+    text-decoration:none;
+  }
+  .sidebar-meta a:hover{text-decoration:underline;}
+
+  .blog-main{
+    min-height:380px;
+  }
+  .loading-card{
+    background:var(--panel);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    padding:48px;
+    display:flex;
+    flex-direction:column;
+    align-items:flex-start;
+    gap:24px;
+  }
+  .loading-status{
+    display:flex; align-items:center; gap:12px;
+    font-family:'JetBrains Mono', monospace;
+    font-size:0.92rem;
+    color:var(--accent);
+  }
+  .spinner{
+    width:18px; height:18px;
+    border-radius:50%;
+    border:2px solid var(--line);
+    border-top-color:var(--accent);
+    animation:spin 0.9s linear infinite;
+    flex-shrink:0;
+  }
+  @keyframes spin{ to{ transform:rotate(360deg); } }
+
+  .loading-title{
+    font-size:1.5rem;
+    font-weight:700;
+  }
+  .loading-text{
+    color:var(--ink-dim);
+    font-size:0.98rem;
+    max-width:520px;
+  }
+
+  .progress-track{
+    width:100%;
+    max-width:420px;
+    height:6px;
+    border-radius:6px;
+    background:var(--bg-soft);
+    border:1px solid var(--line);
+    overflow:hidden;
+  }
+  .progress-fill{
+    height:100%;
+    width:38%;
+    border-radius:6px;
+    background:linear-gradient(90deg, var(--accent-dim), var(--accent));
+    animation:progress-pulse 2.2s ease-in-out infinite;
+  }
+  @keyframes progress-pulse{
+    0%, 100%{ width:32%; opacity:0.8; }
+    50%{ width:58%; opacity:1; }
+  }
+
+  .console-log{
+    width:100%;
+    background:var(--bg-soft);
+    border:1px solid var(--line);
+    border-radius:10px;
+    padding:16px 18px;
+    font-family:'JetBrains Mono', monospace;
+    font-size:0.8rem;
+    color:var(--ink-dim);
+    line-height:1.9;
+  }
+  .console-log .ok{color:var(--accent);}
+  .console-log .pending{color:var(--amber);}
+  .console-log .dim{color:var(--ink-faint);}
+
+  .loading-cta{
+    display:flex; gap:14px; flex-wrap:wrap; margin-top:4px;
+  }
+  .blog-footer{
+    padding:40px 0;
+    border-top:1px solid var(--line);
+    text-align:center;
+  }
+</style>
 </head>
+<body>
 
-<body class="bg-slate-50 dark:bg-slate-900 transition-colors duration-500 min-h-screen text-slate-800 dark:text-slate-200 antialiased selection:bg-brand-500 selection:text-white relative z-0">
-
-    <div id="toast" class="fixed bottom-5 right-5 bg-slate-800 dark:bg-white text-white dark:text-slate-900 px-6 py-3 rounded-xl shadow-lg transform transition-all duration-300 translate-y-20 opacity-0 z-50 flex items-center gap-3">
-        <i data-lucide="info" class="w-5 h-5 text-brand-400 dark:text-brand-600"></i>
-        <span id="toast-msg" class="text-sm font-medium">Action triggered</span>
+<nav>
+  <div class="wrap">
+    <a href="#top" class="logo">
+      <span class="tile">Sr</span>
+      Sundaresan Ravi
+    </a>
+    <div class="navlinks">
+      <a href="#about" class="port-link">About</a>
+      <a href="#stack" class="port-link">Toolkit</a>
+      <a href="#experience" class="port-link">Experience</a>
+      <a href="#projects" class="port-link">Projects</a>
+      <a href="#blog" id="nav-blog-link">Blog &amp; Tools</a>
+      <a href="#talks" class="port-link">Talks</a>
+      <a href="#contact" class="port-link">Contact</a>
     </div>
+  </div>
+</nav>
 
-    <div class="max-w-[1250px] mx-auto p-4 sm:p-6 md:p-8">
-        <!-- Main Interface Container -->
-        <main class="relative bg-white dark:bg-slate-800 rounded-[2rem] shadow-xl dark:shadow-2xl overflow-hidden border border-slate-200 dark:border-slate-700 block transition-colors duration-500">
-            
-            <nav class="flex justify-between items-center px-6 py-4 md:px-10 border-b border-slate-100 dark:border-slate-700 sticky top-0 bg-white/90 dark:bg-slate-800/90 backdrop-blur-md z-40 transition-colors duration-300">
-                <div class="font-bold text-lg tracking-tight text-slate-800 dark:text-white hidden sm:block">
-                    Sundaresan Ravi
-                </div>
-                
-                <!-- Tab Controls -->
-                <div class="flex relative bg-slate-100 dark:bg-slate-900 p-1 rounded-xl mx-auto sm:mx-0">
-                    <button onclick="switchMainTab('cv')" id="tab-btn-cv" class="relative z-10 px-6 py-2 rounded-lg text-sm font-semibold transition-all duration-300 bg-white dark:bg-slate-700 text-brand-600 dark:text-brand-400 shadow-sm">
-                        Curriculum Vitae
-                    </button>
-                    <button onclick="switchMainTab('projects')" id="tab-btn-projects" class="relative z-10 px-6 py-2 rounded-lg text-sm font-semibold transition-all duration-300 text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200">
-                        Projects & Scripts
-                    </button>
-                </div>
+<!-- ============ PORTFOLIO VIEW ============ -->
+<div id="portfolio-view" class="view-section active">
+  <!-- ============ HERO ============ -->
+  <header class="hero" id="top">
+    <div class="wrap">
+      <div>
+        <div class="eyebrow"><span class="pulse-dot"></span> OPEN TO ENTRY-LEVEL ROLES · JUN 2026</div>
+        <h1>Turning molecules<br>into <span class="accentword">data</span>, and data<br>back into <span class="accentword">insight</span>.</h1>
+        <p class="role">
+          Entry-level <strong>cheminformatician &amp; computational chemist</strong> — DFT, molecular ML, and the Python tooling that connects them. Fresh B.S. Chemistry (Honors) grad, ready to build.
+        </p>
 
-                <div class="hidden md:flex items-center space-x-4">
-                    <button class="text-slate-400 hover:text-brand-600 dark:hover:text-brand-400 transition-colors" aria-label="Toggle Dark Mode" onclick="toggleDarkMode()">
-                        <i id="theme-icon" data-lucide="moon" class="w-5 h-5"></i>
-                    </button>
-                </div>
-            </nav>
+        <div class="hero-meta">
+          <div class="meta-chip">
+            <svg class="ic" viewBox="0 0 24 24"><path d="M2 21h18"/><path d="M5 21V7l8-4v18"/><path d="M19 21V11l-6-4"/></svg>
+            SRM Institute of Science &amp; Technology
+          </div>
+          <div class="meta-chip">
+            <svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="10" r="3"/><path d="M12 21.7C17.3 17 20 13 20 10a8 8 0 1 0-16 0c0 3 2.7 7 8 11.7z"/></svg>
+            Kancheepuram, India
+          </div>
+          <div class="meta-chip">
+            <svg class="ic" viewBox="0 0 24 24"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+            GPA 8.8/10
+          </div>
+        </div>
 
-            <!-- Content Area -->
-            <div class="relative w-full h-auto">
-                
-                <!-- ============================================== -->
-                <!-- TAB 1: CV CONTENT                              -->
-                <!-- ============================================== -->
-                <div id="tab-cv" class="tab-content active px-6 pt-6 pb-6 md:px-10 md:pt-10 md:pb-8 lg:px-12 lg:pt-12 lg:pb-8">
-                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-10">
-                        
-                        <!-- Left Sidebar (Profile) -->
-                        <div class="lg:col-span-4 flex flex-col items-center text-center h-fit">
-                            <!-- Profile Image -->
-                            <div class="relative mb-6 group">
-                                <div class="w-48 h-48 rounded-full overflow-hidden border-4 border-slate-100 dark:border-slate-700 shadow-lg bg-slate-100 flex items-center justify-center transition-colors duration-500">
-                                    <img 
-                                        src="https://i.postimg.cc/y6fgrTwc/sundaresan-profile.png" 
-                                        alt="Sundaresan Ravi" 
-                                        class="w-full h-full object-cover"
-                                    >
-                                </div>
-                                <div class="absolute bottom-2 right-4 bg-white dark:bg-slate-800 p-2 rounded-full shadow-lg border border-slate-100 dark:border-slate-700 transition-colors duration-500" title="Chemistry">
-                                    <i data-lucide="flask-conical" class="w-6 h-6 text-brand-500"></i>
-                                </div>
-                            </div>
+        <div class="hero-cta">
+          <a href="#contact" class="btn btn-primary port-link">
+            <svg class="ic" viewBox="0 0 24 24" stroke="#0b0e0c"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+            Get in touch
+          </a>
+          <!-- Redirects to Blog tab now -->
+          <a href="#blog" class="btn btn-ghost">
+            <svg class="ic" viewBox="0 0 24 24"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+            Blog &amp; tools
+          </a>
+        </div>
+      </div>
 
-                            <!-- Name & Title -->
-                            <h1 class="text-3xl font-bold text-slate-900 dark:text-white mb-1">Sundaresan Ravi</h1>
-                            <h2 class="text-lg font-semibold text-brand-600 dark:text-brand-400 mb-1">Undergraduate Chemistry Student</h2>
-                            <p class="text-slate-500 dark:text-slate-400 font-medium text-sm mb-6">SRM Institute of Science and Technology</p>
+      <!-- Profile photo + animated molecule visual -->
+      <div class="hero-visual">
+        <div style="font-family:'JetBrains Mono', monospace; color:var(--accent); font-size:0.85rem; margin-bottom:-10px;">hey its me sundaresan !!!</div>
+        <div class="profile-photo">
+          <img src="https://i.postimg.cc/y6fgrTwc/sundaresan-profile.png" alt="Sundaresan Ravi">
+        </div>
+        <div class="molecule-stage" aria-hidden="true">
+        <svg viewBox="0 0 440 440">
+          <g class="spin-slow" style="transform-origin:220px 220px;">
+            <circle class="orbit-ring" cx="220" cy="220" r="170"/>
+          </g>
+          <g class="spin-slow-rev" style="transform-origin:220px 220px;">
+            <circle class="orbit-ring" cx="220" cy="220" r="120"/>
+          </g>
 
-                            <!-- Minimal Social Links (No GitHub) -->
-                            <div class="flex flex-wrap justify-center gap-3 mb-8">
-                                <a href="mailto:rs2627@srmist.edu.in" class="w-12 h-12 rounded-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 flex items-center justify-center text-slate-600 dark:text-slate-400 hover:bg-brand-50 dark:hover:bg-brand-900/30 hover:text-brand-600 dark:hover:text-brand-400 hover:border-brand-200 dark:hover:border-brand-800 transition-all shadow-sm" aria-label="Email">
-                                    <i data-lucide="mail" class="w-5 h-5"></i>
-                                </a>
-                                <a href="https://www.linkedin.com/in/sundaresanravi" target="_blank" class="w-12 h-12 rounded-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 flex items-center justify-center text-slate-600 dark:text-slate-400 hover:bg-brand-50 dark:hover:bg-brand-900/30 hover:text-brand-600 dark:hover:text-brand-400 hover:border-brand-200 dark:hover:border-brand-800 transition-all shadow-sm" aria-label="LinkedIn">
-                                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect width="4" height="12" x="2" y="9"/><circle cx="4" cy="4" r="2"/></svg>
-                                </a>
-                            </div>
+          <!-- bonds -->
+          <line class="bond" x1="220" y1="220" x2="120" y2="150"/>
+          <line class="bond" x1="220" y1="220" x2="320" y2="150"/>
+          <line class="bond" x1="220" y1="220" x2="300" y2="300"/>
+          <line class="bond" x1="220" y1="220" x2="130" y2="300"/>
+          <line class="bond" x1="120" y1="150" x2="80" y2="80"/>
+          <line class="bond" x1="320" y1="150" x2="370" y2="90"/>
+          <line class="bond" x1="300" y1="300" x2="360" y2="360"/>
+          <line class="bond" x1="130" y1="300" x2="70" y2="360"/>
 
-                            <!-- Location -->
-                            <div class="flex items-center text-sm text-slate-500 dark:text-slate-400 bg-slate-50 dark:bg-slate-900 px-4 py-2 rounded-full border border-slate-100 dark:border-slate-700 transition-colors duration-500">
-                                <i data-lucide="map-pin" class="w-4 h-4 mr-2 text-brand-500"></i>
-                                Kancheepuram, India
-                            </div>
+          <!-- atoms -->
+          <circle class="atom atom-core" cx="220" cy="220" r="16"/>
+          <circle class="atom atom-C float" cx="120" cy="150" r="11"/>
+          <circle class="atom atom-N float-delay" cx="320" cy="150" r="11"/>
+          <circle class="atom atom-O float" cx="300" cy="300" r="11"/>
+          <circle class="atom atom-C float-delay" cx="130" cy="300" r="11"/>
+          <circle class="atom atom-C float" cx="80" cy="80" r="8"/>
+          <circle class="atom atom-O float-delay" cx="370" cy="90" r="8"/>
+          <circle class="atom atom-N float" cx="360" cy="360" r="8"/>
+          <circle class="atom atom-C float-delay" cx="70" cy="360" r="8"/>
 
-                            <!-- Technical Abilities & Certifications (Moved to Sidebar) -->
-                            <div class="w-full mt-8 pt-8 border-t border-slate-100 dark:border-slate-700 text-left">
-                                
-                                <!-- Technical Abilities -->
-                                <div class="mb-8">
-                                    <div class="flex items-center gap-2 mb-4">
-                                        <i data-lucide="code-2" class="w-4 h-4 text-brand-500"></i>
-                                        <h3 class="font-bold text-slate-800 dark:text-white uppercase tracking-wider text-sm">Technical Abilities</h3>
-                                    </div>
-                                    <div class="flex flex-wrap gap-2">
-                                        <span class="bg-slate-50 dark:bg-slate-900 text-slate-700 dark:text-slate-300 px-2.5 py-1 rounded-md text-xs font-medium border border-slate-200 dark:border-slate-700 transition-colors">DFT</span>
-                                        <span class="bg-slate-50 dark:bg-slate-900 text-slate-700 dark:text-slate-300 px-2.5 py-1 rounded-md text-xs font-medium border border-slate-200 dark:border-slate-700 transition-colors">VASP</span>
-                                        <span class="bg-slate-50 dark:bg-slate-900 text-slate-700 dark:text-slate-300 px-2.5 py-1 rounded-md text-xs font-medium border border-slate-200 dark:border-slate-700 transition-colors">Gaussian</span>
-                                        <span class="bg-slate-50 dark:bg-slate-900 text-slate-700 dark:text-slate-300 px-2.5 py-1 rounded-md text-xs font-medium border border-slate-200 dark:border-slate-700 transition-colors">Python</span>
-                                        <span class="bg-slate-50 dark:bg-slate-900 text-slate-700 dark:text-slate-300 px-2.5 py-1 rounded-md text-xs font-medium border border-slate-200 dark:border-slate-700 transition-colors">Machine Learning</span>
-                                        <span class="bg-slate-50 dark:bg-slate-900 text-slate-700 dark:text-slate-300 px-2.5 py-1 rounded-md text-xs font-medium border border-slate-200 dark:border-slate-700 transition-colors">Cheminformatics</span>
-                                        <span class="bg-slate-50 dark:bg-slate-900 text-slate-700 dark:text-slate-300 px-2.5 py-1 rounded-md text-xs font-medium border border-slate-200 dark:border-slate-700 transition-colors">RDKit</span>
-                                        <span class="bg-slate-50 dark:bg-slate-900 text-brand-600 dark:text-brand-400 px-2.5 py-1 rounded-md text-xs font-medium border border-brand-200 dark:border-brand-800 transition-colors">MS Excel</span>
-                                    </div>
-                                </div>
+          <!-- labels -->
+          <text class="label-tag" x="232" y="216">E = -612.4 Ha</text>
+          <text class="label-tag" x="20" y="40">ΔG‡ optimisation</text>
+          <text class="label-tag" x="300" y="410">RDKit · SMILES</text>
+        </svg>
+        </div>
+      </div>
+    </div>
+  </header>
 
-                                <!-- Certifications -->
-                                <div>
-                                    <div class="flex items-center gap-2 mb-4">
-                                        <i data-lucide="award" class="w-4 h-4 text-brand-500"></i>
-                                        <h3 class="font-bold text-slate-800 dark:text-white uppercase tracking-wider text-sm">Certifications</h3>
-                                    </div>
-                                    <ul class="space-y-4">
-                                        <li class="flex items-start gap-3">
-                                            <i data-lucide="check-circle-2" class="w-4 h-4 text-brand-500 shrink-0 mt-0.5"></i>
-                                            <div>
-                                                <h4 class="font-semibold text-xs text-slate-800 dark:text-slate-200 leading-snug">QC101 Quantum Computing & QML</h4>
-                                                <p class="text-[10px] text-slate-500 dark:text-slate-400 mt-1 uppercase tracking-wider">Udemy (Dec 2025)</p>
-                                            </div>
-                                        </li>
-                                        <li class="flex items-start gap-3">
-                                            <i data-lucide="check-circle-2" class="w-4 h-4 text-brand-500 shrink-0 mt-0.5"></i>
-                                            <div>
-                                                <h4 class="font-semibold text-xs text-slate-800 dark:text-slate-200 leading-snug">IELTS Academic (Overall: 7.0)</h4>
-                                                <p class="text-[10px] text-slate-500 dark:text-slate-400 mt-1 uppercase tracking-wider">British Council (Nov 2025)</p>
-                                            </div>
-                                        </li>
-                                    </ul>
-                                </div>
-                            </div>
-                        </div>
+  <!-- ============ ABOUT ============ -->
+  <section id="about">
+    <div class="wrap reveal">
+      <div class="section-head">
+        <span class="section-tag mono">01 / ABOUT</span>
+        <h2>From electrons to algorithms</h2>
+      </div>
 
-                        <!-- Right Content Area -->
-                        <div class="lg:col-span-8 space-y-10">
-                            
-                            <!-- Professional Summary -->
-                            <section>
-                                <div class="flex items-center gap-3 mb-4">
-                                    <div class="bg-brand-50 dark:bg-brand-900/30 p-2 rounded-lg text-brand-600 dark:text-brand-400">
-                                        <i data-lucide="user-circle" class="w-5 h-5"></i>
-                                    </div>
-                                    <h3 class="text-xl font-bold text-slate-800 dark:text-white">Professional Summary</h3>
-                                </div>
-                                <div class="text-slate-600 dark:text-slate-300 leading-relaxed text-base text-justify">
-                                    <p class="mb-4">
-                                        I am a chemistry graduate (B.S. Honours, thesis defended April 2026) with a growing fascination for how computational and data-driven methods are reshaping the discovery of new molecules and materials. Through hands-on research - running periodic DFT calculations on transition-metal-intercalated WS₂ for supercapacitor applications, and building machine-learning pipelines to predict binding energies and spectroscopic properties - I have come to see firsthand both the power and the limitations of classical electronic-structure methods, and the promise of AI in overcoming them.
-                                    </p>
-                                    <p class="mb-4">
-                                        My ambition is to help build the next generation of tools that let chemists explore vast molecular spaces with a speed and insight that traditional methods cannot match. I recognize, however, that I am still early in this journey. What I bring is a solid foundation in quantum and computational chemistry, genuine curiosity, and the discipline to learn quickly - what I seek now is the mentorship and training to turn that foundation into real capability.
-                                    </p>
-                                    <p>
-                                        I'll be documenting this journey as I go - using the projects section of this site to log what I'm learning, the experiments I'm running, and the ideas I'm exploring along the way. I hope to contribute meaningfully to a team working at the intersection of chemistry and machine learning, while continuing to grow as a researcher who can one day push that frontier forward myself.
-                                    </p>
-                                </div>
-                            </section>
+      <div class="about-grid">
+        <div class="about-text">
+          <p>
+            I'm a chemistry graduate (<strong>B.S. Honours, thesis defended April 2026</strong>) who got hooked on the idea that computational and data-driven methods are quietly rewriting how new molecules and materials get discovered. Running periodic DFT calculations on transition-metal-intercalated WS₂ for supercapacitor research — and building ML pipelines to predict binding energies and spectroscopic properties — showed me both the limits of classical electronic-structure methods and how much AI can do to push past them.
+          </p>
+          <p>
+            I want to help build the next generation of tools that let chemists explore molecular space faster and with more insight than traditional methods allow. I'm early in that journey, but I bring a solid foundation in quantum and computational chemistry, real curiosity, and the discipline to learn fast — what I'm looking for now is a team and mentorship to turn that foundation into hands-on capability.
+          </p>
+          <p>
+            This page doubles as a running notebook — as I learn, build, and break things, I'll log the workflows, scripts, and side-projects here.
+          </p>
+        </div>
 
-                            <!-- Education -->
-                            <section>
-                                <div class="flex items-center gap-3 mb-6">
-                                    <div class="bg-brand-50 dark:bg-brand-900/30 p-2 rounded-lg text-brand-600 dark:text-brand-400">
-                                        <i data-lucide="graduation-cap" class="w-5 h-5"></i>
-                                    </div>
-                                    <h3 class="text-xl font-bold text-slate-800 dark:text-white">Education</h3>
-                                </div>
-                                
-                                <div class="bg-slate-50 dark:bg-slate-900 border border-slate-100 dark:border-slate-700 p-6 rounded-2xl transition-colors duration-500">
-                                    <div class="flex items-start gap-4">
-                                        <div class="bg-brand-600 text-white p-3 rounded-full mt-1 shrink-0">
-                                            <i data-lucide="book-open" class="w-5 h-5"></i>
-                                        </div>
-                                        <div class="w-full">
-                                            <div class="flex flex-col md:flex-row md:justify-between md:items-start gap-2">
-                                                <div>
-                                                    <h4 class="font-bold text-slate-800 dark:text-white text-lg leading-tight mb-1">B.S. in Chemistry (Honors)</h4>
-                                                    <p class="text-brand-600 dark:text-brand-400 text-sm font-medium mb-2">SRM Institute of Science & Technology</p>
-                                                </div>
-                                                <div class="flex flex-wrap items-center gap-3 text-xs text-slate-500 dark:text-slate-400 font-medium shrink-0">
-                                                    <span class="flex items-center gap-1"><i data-lucide="calendar" class="w-3 h-3"></i> Aug 2022 - Apr 2026</span>
-                                                    <span class="bg-green-100 dark:bg-green-900/40 text-green-700 dark:text-green-400 px-2 py-0.5 rounded-full border border-green-200 dark:border-green-800">GPA: 8.8/10</span>
-                                                </div>
-                                            </div>
-                                            <div class="mt-3 pt-3 border-t border-slate-200 dark:border-slate-700">
-                                                <p class="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
-                                                    <strong class="text-slate-700 dark:text-slate-300">Coursework:</strong> Quantum Chemistry, Group Theory, Thermodynamics, Molecular Spectroscopy, Electrochemistry, Solid State Chemistry, Computational Chemistry, Advanced Physical Chemistry, Calculus & Statistics.
-                                                </p>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </section>
-
-                            <!-- Experience -->
-                            <section>
-                                <div class="flex items-center gap-3 mb-6">
-                                    <div class="bg-brand-50 dark:bg-brand-900/30 p-2 rounded-lg text-brand-600 dark:text-brand-400">
-                                        <i data-lucide="briefcase" class="w-5 h-5"></i>
-                                    </div>
-                                    <h3 class="text-xl font-bold text-slate-800 dark:text-white">Experience</h3>
-                                </div>
-
-                                <div class="relative border-l-2 border-slate-200 dark:border-slate-700 ml-3 pl-6 space-y-8">
-                                    <!-- Timeline Item -->
-                                    <div class="relative">
-                                        <div class="absolute -left-[31px] bg-white dark:bg-slate-800 border-2 border-brand-500 w-4 h-4 rounded-full mt-1.5 transition-colors"></div>
-                                        <div class="flex flex-col md:flex-row md:items-center justify-between mb-1">
-                                            <h4 class="font-bold text-lg text-slate-800 dark:text-white">Research Intern</h4>
-                                            <span class="text-xs font-medium bg-slate-100 dark:bg-slate-900 text-slate-600 dark:text-slate-400 px-3 py-1 rounded-full w-fit mt-2 md:mt-0 border border-slate-200 dark:border-slate-700">Apr 2025 - Jul 2025</span>
-                                        </div>
-                                        <p class="text-brand-600 dark:text-brand-400 font-medium text-sm mb-3">SRM Institute of Science & Technology</p>
-                                        <p class="text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2">Project: Enhancing Supercapacitive Performance of WS2 via Transition-Metal Intercalation</p>
-                                        <ul class="list-disc list-outside ml-4 text-sm text-slate-600 dark:text-slate-400 space-y-1.5">
-                                            <li>Performed periodic DFT calculations using VASP to study the structural stability, electronic structure, and energetics of transition-metal-intercalated WS2 systems.</li>
-                                            <li>Developed Python-based workflows to process density-of-states (DOS) data and compute quantum capacitance.</li>
-                                        </ul>
-                                    </div>
-                                </div>
-                            </section>
-
-                            <!-- Projects (CV Native) -->
-                            <section>
-                                <div class="flex items-center gap-3 mb-6">
-                                    <div class="bg-brand-50 dark:bg-brand-900/30 p-2 rounded-lg text-brand-600 dark:text-brand-400">
-                                        <i data-lucide="lightbulb" class="w-5 h-5"></i>
-                                    </div>
-                                    <h3 class="text-xl font-bold text-slate-800 dark:text-white">Research Projects</h3>
-                                </div>
-
-                                <div class="grid grid-cols-1 gap-5">
-                                    <!-- Project 1 -->
-                                    <div class="bg-slate-50 dark:bg-slate-900 border border-slate-100 dark:border-slate-700 rounded-2xl p-6 transition-colors duration-500">
-                                        <div class="flex justify-between items-start mb-3">
-                                            <h4 class="font-bold text-slate-800 dark:text-white text-lg">ML for predicting spectroscopic properties of transition-metal complexes</h4>
-                                            <span class="text-xs font-medium bg-brand-100 dark:bg-brand-900/50 text-brand-700 dark:text-brand-300 px-2 py-1 rounded shrink-0 ml-4">Active</span>
-                                        </div>
-                                        <ul class="list-disc list-outside ml-4 text-sm text-slate-600 dark:text-slate-400 space-y-1.5">
-                                            <li>Designed dative-bonded SMILES representations of transition-metal complexes for ML input.</li>
-                                            <li>Built & curated a database of complexes and performed quantum chemical calculations (Gaussian) to extract electronic properties.</li>
-                                        </ul>
-                                    </div>
-
-                                    <!-- Project 2 -->
-                                    <div class="bg-slate-50 dark:bg-slate-900 border border-slate-100 dark:border-slate-700 rounded-2xl p-6 transition-colors duration-500">
-                                        <div class="flex justify-between items-start mb-3">
-                                            <h4 class="font-bold text-slate-800 dark:text-white text-lg">ML analysis for binding-energy prediction on functionalized borophene</h4>
-                                            <span class="text-xs font-medium text-slate-500 dark:text-slate-400 shrink-0 ml-4 border border-slate-200 dark:border-slate-700 px-2 py-1 rounded">Jun 2025</span>
-                                        </div>
-                                        <ul class="list-disc list-outside ml-4 text-sm text-slate-600 dark:text-slate-400 space-y-1.5">
-                                            <li>Curated and preprocessed a dataset of DFT-computed binding energies for functionalized borophene surfaces.</li>
-                                            <li>Developed and benchmarked regression models enabling identification of key structure-property relationships.</li>
-                                        </ul>
-                                    </div>
-                                </div>
-                            </section>
-
-                            <section>
-                                <div class="flex items-center gap-3 mb-6">
-                                    <div class="bg-brand-50 dark:bg-brand-900/30 p-2 rounded-lg text-brand-600 dark:text-brand-400">
-                                        <i data-lucide="presentation" class="w-5 h-5"></i>
-                                    </div>
-                                    <h3 class="text-xl font-bold text-slate-800 dark:text-white">Conferences & Seminars</h3>
-                                </div>
-
-                                <div class="bg-slate-50 dark:bg-slate-900 border border-slate-100 dark:border-slate-700 rounded-2xl p-6 transition-colors duration-500">
-                                    <ul class="space-y-6">
-                                        <!-- Item 1 -->
-                                        <li class="flex items-start gap-4">
-                                            <div class="mt-0.5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 p-1.5 rounded-md shadow-sm shrink-0">
-                                                <i data-lucide="mic" class="w-4 h-4 text-brand-500"></i>
-                                            </div>
-                                            <div class="w-full">
-                                                <div class="flex flex-col md:flex-row md:justify-between md:items-start gap-2">
-                                                    <h4 class="font-semibold text-sm text-slate-800 dark:text-slate-200 leading-snug">Materials Informatics: Fingerprints, GNNs and Transformer Models for Materials Design</h4>
-                                                    <span class="text-xs font-medium text-slate-500 dark:text-slate-400 shrink-0 md:text-right">Jan 2025</span>
-                                                </div>
-                                                <p class="text-xs text-brand-600 dark:text-brand-400 font-medium mt-1">Indian Institute of Technology, Madras</p>
-                                            </div>
-                                        </li>
-
-                                        <!-- Item 2 -->
-                                        <li class="flex items-start gap-4">
-                                            <div class="mt-0.5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 p-1.5 rounded-md shadow-sm shrink-0">
-                                                <i data-lucide="monitor-play" class="w-4 h-4 text-brand-500"></i>
-                                            </div>
-                                            <div class="w-full">
-                                                <div class="flex flex-col md:flex-row md:justify-between md:items-start gap-2">
-                                                    <h4 class="font-semibold text-sm text-slate-800 dark:text-slate-200 leading-snug">Computational Chemistry Techniques - NPTEL+</h4>
-                                                    <span class="text-xs font-medium text-slate-500 dark:text-slate-400 shrink-0 md:text-right">Jan 2025</span>
-                                                </div>
-                                                <p class="text-xs text-brand-600 dark:text-brand-400 font-medium mt-1">Online</p>
-                                            </div>
-                                        </li>
-
-                                        <!-- Item 3 -->
-                                        <li class="flex items-start gap-4">
-                                            <div class="mt-0.5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 p-1.5 rounded-md shadow-sm shrink-0">
-                                                <i data-lucide="monitor-play" class="w-4 h-4 text-brand-500"></i>
-                                            </div>
-                                            <div class="w-full">
-                                                <div class="flex flex-col md:flex-row md:justify-between md:items-start gap-2">
-                                                    <h4 class="font-semibold text-sm text-slate-800 dark:text-slate-200 leading-snug">Hands-On Workshop on Density Functional Theory (DFT) Calculations</h4>
-                                                    <span class="text-xs font-medium text-slate-500 dark:text-slate-400 shrink-0 md:text-right">Sep 2024</span>
-                                                </div>
-                                                <p class="text-xs text-brand-600 dark:text-brand-400 font-medium mt-1">Online</p>
-                                            </div>
-                                        </li>
-
-                                        <!-- Item 4 -->
-                                        <li class="flex items-start gap-4">
-                                            <div class="mt-0.5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 p-1.5 rounded-md shadow-sm shrink-0">
-                                                <i data-lucide="monitor-play" class="w-4 h-4 text-brand-500"></i>
-                                            </div>
-                                            <div class="w-full">
-                                                <div class="flex flex-col md:flex-row md:justify-between md:items-start gap-2">
-                                                    <h4 class="font-semibold text-sm text-slate-800 dark:text-slate-200 leading-snug">Hands-On Workshop on Molecular Docking & MD Simulation: From Theory and Practical</h4>
-                                                    <span class="text-xs font-medium text-slate-500 dark:text-slate-400 shrink-0 md:text-right">Sep 2024</span>
-                                                </div>
-                                                <p class="text-xs text-brand-600 dark:text-brand-400 font-medium mt-1">Online</p>
-                                            </div>
-                                        </li>
-
-                                        <!-- Item 5 -->
-                                        <li class="flex items-start gap-4">
-                                            <div class="mt-0.5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 p-1.5 rounded-md shadow-sm shrink-0">
-                                                <i data-lucide="mic" class="w-4 h-4 text-brand-500"></i>
-                                            </div>
-                                            <div class="w-full">
-                                                <div class="flex flex-col md:flex-row md:justify-between md:items-start gap-2">
-                                                    <h4 class="font-semibold text-sm text-slate-800 dark:text-slate-200 leading-snug">AI and Machine Learning in Material Science</h4>
-                                                    <span class="text-xs font-medium text-slate-500 dark:text-slate-400 shrink-0 md:text-right">Jun 2024</span>
-                                                </div>
-                                                <p class="text-xs text-brand-600 dark:text-brand-400 font-medium mt-1">Indian Institute of Technology, Madras</p>
-                                            </div>
-                                        </li>
-
-                                        <!-- Item 6 -->
-                                        <li class="flex items-start gap-4">
-                                            <div class="mt-0.5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 p-1.5 rounded-md shadow-sm shrink-0">
-                                                <i data-lucide="mic" class="w-4 h-4 text-brand-500"></i>
-                                            </div>
-                                            <div class="w-full">
-                                                <div class="flex flex-col md:flex-row md:justify-between md:items-start gap-2">
-                                                    <h4 class="font-semibold text-sm text-slate-800 dark:text-slate-200 leading-snug">Computational Methods for Solving Chemical Problems</h4>
-                                                    <span class="text-xs font-medium text-slate-500 dark:text-slate-400 shrink-0 md:text-right">Feb 2024</span>
-                                                </div>
-                                                <p class="text-xs text-brand-600 dark:text-brand-400 font-medium mt-1">National Institute of Technology, Trichy</p>
-                                            </div>
-                                        </li>
-
-                                        <!-- Item 7 -->
-                                        <li class="flex items-start gap-4">
-                                            <div class="mt-0.5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 p-1.5 rounded-md shadow-sm shrink-0">
-                                                <i data-lucide="mic" class="w-4 h-4 text-brand-500"></i>
-                                            </div>
-                                            <div class="w-full">
-                                                <div class="flex flex-col md:flex-row md:justify-between md:items-start gap-2">
-                                                    <h4 class="font-semibold text-sm text-slate-800 dark:text-slate-200 leading-snug">ASTON's Workshop on Mass Spectrometry</h4>
-                                                    <span class="text-xs font-medium text-slate-500 dark:text-slate-400 shrink-0 md:text-right">Aug 2023</span>
-                                                </div>
-                                                <p class="text-xs text-brand-600 dark:text-brand-400 font-medium mt-1">SRM Institute of Science and Technology</p>
-                                            </div>
-                                        </li>
-                                    </ul>
-                                </div>
-                            </section>
-
-                        </div>
-                    </div>
-                </div>
-
-                <!-- ============================================== -->
-                <!-- TAB 2: SCRIPTS & CODE PLAYGROUND               -->
-                <!-- ============================================== -->
-                <div id="tab-projects" class="tab-content">
-                    <div class="flex flex-col items-center justify-center min-h-[50vh] p-8 md:p-16 text-center animate-[fadeIn_0.5s_ease-out]">
-                        
-                        <!-- Under Construction Doodle (Made larger) -->
-                        <div class="w-80 md:w-[28rem] lg:w-[36rem] mb-10 relative drop-shadow-xl hover:scale-105 transition-transform duration-500">
-                            <img 
-                                src="https://i.postimg.cc/TPXJY92f/Gemini-Generated-Image-cnoqtacnoqtacnoq.png" 
-                                alt="Under Construction Doodle" 
-                                class="w-full h-auto object-contain"
-                            >
-                        </div>
-
-                        <!-- Message -->
-                        <h2 class="text-2xl md:text-3xl font-bold text-slate-800 dark:text-white mb-3">
-                            Pardon the dust!
-                        </h2>
-                        <p class="text-slate-500 dark:text-slate-400 max-w-md mx-auto leading-relaxed mb-8">
-                            The Projects & Scripts directory is currently under construction. Check back soon for my Jupyter notebooks, Python workflows, and ML pipelines.
-                        </p>
-
-                        <!-- Back Button -->
-                        <button onclick="switchMainTab('cv')" class="flex items-center gap-2 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 font-semibold py-2.5 px-6 rounded-xl transition-all border border-slate-200 dark:border-slate-700 shadow-sm">
-                            <i data-lucide="arrow-left" class="w-4 h-4"></i>
-                            Return to CV
-                        </button>
-
-                    </div>
-                </div>
-
+        <div class="stat-card">
+          <div class="stat-row">
+            <div class="stat-block">
+              <span class="num">8.8/10</span>
+              <span class="lbl">CGPA, B.S. Chemistry (Honors)</span>
             </div>
-        </main>
-
-        <!-- Footer Space -->
-        <footer class="text-center py-8 text-slate-500 dark:text-slate-500 text-sm transition-colors duration-300">
-            &copy; 2026 Sundaresan Ravi. Designed for Academic Portfolio.
-        </footer>
+            <div class="stat-block">
+              <span class="num">2026</span>
+              <span class="lbl">Graduated — Apr 2026</span>
+            </div>
+          </div>
+          <div class="stat-row">
+            <div class="stat-block">
+              <span class="num">2</span>
+              <span class="lbl">Active ML / DFT research projects</span>
+            </div>
+            <div class="stat-block">
+              <span class="num">7</span>
+              <span class="lbl">Workshops &amp; conferences attended</span>
+            </div>
+          </div>
+          <div class="stat-row">
+            <div class="stat-block">
+              <span class="num">VASP</span>
+              <span class="lbl">Periodic DFT &amp; DOS analysis</span>
+            </div>
+            <div class="stat-block">
+              <span class="num">RDKit</span>
+              <span class="lbl">Cheminformatics &amp; SMILES pipelines</span>
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
+  </section>
 
-    <script>
-        // Prevent transitions on load
-        document.body.classList.remove('prevent-transition');
-        
-        // Initialize Icons
-        lucide.createIcons();
+  <!-- ============ TOOLKIT ============ -->
+  <section id="stack">
+    <div class="wrap reveal">
+      <div class="section-head">
+        <span class="section-tag mono">02 / TOOLKIT</span>
+        <h2>The periodic table of my stack</h2>
+      </div>
+      <p class="section-lede">Methods and tools I reach for, from electronic structure to data pipelines.</p>
 
-        // Dark Mode Logic
-        function toggleDarkMode() {
-            document.documentElement.classList.toggle('dark');
-            const isDark = document.documentElement.classList.contains('dark');
-            
-            localStorage.setItem('theme', isDark ? 'dark' : 'light');
-            
-            const iconEl = document.getElementById('theme-icon');
-            if(isDark) {
-                iconEl.setAttribute('data-lucide', 'sun');
-            } else {
-                iconEl.setAttribute('data-lucide', 'moon');
-            }
-            lucide.createIcons();
-        }
+      <div class="skills-grid">
+        <div class="skill-tile"><span class="num">01</span><span class="sym">DFT</span><span class="full">Density Functional Theory</span></div>
+        <div class="skill-tile"><span class="num">02</span><span class="sym">VASP</span><span class="full">Periodic ab-initio calculations</span></div>
+        <div class="skill-tile"><span class="num">03</span><span class="sym">Gau</span><span class="full">Gaussian — molecular QC</span></div>
+        <div class="skill-tile"><span class="num">04</span><span class="sym">RDK</span><span class="full">RDKit cheminformatics</span></div>
+        <div class="skill-tile"><span class="num">05</span><span class="sym">Py</span><span class="full">Python data &amp; ML workflows</span></div>
+        <div class="skill-tile"><span class="num">06</span><span class="sym">ML</span><span class="full">Regression &amp; structure-property models</span></div>
+        <div class="skill-tile"><span class="num">07</span><span class="sym">Chm</span><span class="full">Cheminformatics &amp; SMILES design</span></div>
+        <div class="skill-tile"><span class="num">08</span><span class="sym">PPT</span><span class="full">MS PowerPoint — figures &amp; slides</span></div>
+        <div class="skill-tile"><span class="num">09</span><span class="sym">QC</span><span class="full">Quantum computing &amp; QML basics</span></div>
+        <div class="skill-tile"><span class="num">10</span><span class="sym">Xls</span><span class="full">Data wrangling, MS Excel</span></div>
+      </div>
+    </div>
+  </section>
 
-        // Initial icon state
-        document.addEventListener('DOMContentLoaded', () => {
-            const isDark = document.documentElement.classList.contains('dark');
-            const iconEl = document.getElementById('theme-icon');
-            if(isDark && iconEl) {
-                iconEl.setAttribute('data-lucide', 'sun');
-                lucide.createIcons();
-            }
-        });
+  <!-- ============ EXPERIENCE & EDUCATION ============ -->
+  <section id="experience">
+    <div class="wrap reveal">
+      <div class="section-head">
+        <span class="section-tag mono">03 / TIMELINE</span>
+        <h2>Experience &amp; education</h2>
+      </div>
 
-        // Tab Switch controls
-        function switchMainTab(tabId) {
-            document.querySelectorAll('.tab-content').forEach(el => {
-                el.classList.remove('active');
-            });
-            
-            const btnCv = document.getElementById('tab-btn-cv');
-            const btnProj = document.getElementById('tab-btn-projects');
-            
-            const inactiveClass = "relative z-10 px-6 py-2 rounded-lg text-sm font-semibold transition-all duration-300 text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 border border-transparent";
-            const activeClass = "relative z-10 px-6 py-2 rounded-lg text-sm font-semibold transition-all duration-300 bg-white dark:bg-slate-700 text-brand-600 dark:text-brand-400 shadow-sm";
+      <div class="timeline">
+        <div class="tl-item">
+          <div class="tl-head">
+            <h3>Research Intern</h3>
+            <span class="tl-date">Apr 2025 – Jul 2025</span>
+          </div>
+          <div class="tl-org">SRM Institute of Science &amp; Technology</div>
+          <div class="tl-body">
+            <strong style="color:var(--ink);">Project:</strong> Enhancing Supercapacitive Performance of WS₂ via Transition-Metal Intercalation
+            <ul>
+              <li>Performed periodic DFT calculations using VASP to study structural stability, electronic structure, and energetics of transition-metal-intercalated WS₂ systems.</li>
+              <li>Built Python workflows to process density-of-states (DOS) data and compute quantum capacitance.</li>
+            </ul>
+          </div>
+        </div>
 
-            btnCv.className = inactiveClass;
-            btnProj.className = inactiveClass;
+        <div class="tl-item">
+          <div class="tl-head">
+            <h3>B.S. in Chemistry (Honors)</h3>
+            <span class="tl-date">Aug 2022 – Apr 2026</span>
+          </div>
+          <div class="tl-org">SRM Institute of Science &amp; Technology</div>
+          <div class="tl-body">
+            <strong style="color:var(--ink);">Coursework:</strong> Quantum Chemistry, Group Theory, Thermodynamics, Molecular Spectroscopy, Electrochemistry, Solid State Chemistry, Computational Chemistry, Advanced Physical Chemistry, Calculus &amp; Statistics.
+            <div class="tl-meta-line">
+              <span class="gpa">CGPA 8.8/10</span>
+              <span>Thesis defended April 2026</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
 
-            document.getElementById('tab-' + tabId).classList.add('active');
-            
-            if(tabId === 'cv') {
-                btnCv.className = activeClass;
-            } else {
-                btnProj.className = activeClass;
-            }
-        }
+  <!-- ============ PROJECTS ============ -->
+  <section id="projects">
+    <div class="wrap reveal">
+      <div class="section-head">
+        <span class="section-tag mono">04 / PROJECTS</span>
+        <h2>Research &amp; ongoing builds</h2>
+      </div>
+      <p class="section-lede">Selected work at the intersection of quantum chemistry and machine learning. More notebooks and scripts going up as I build them.</p>
 
-        // Tech Toast Logic
-        function showToast(message) {
-            const toast = document.getElementById('toast');
-            const toastMsg = document.getElementById('toast-msg');
-            toastMsg.textContent = message;
-            
-            toast.classList.remove('translate-y-20', 'opacity-0');
-            
-            setTimeout(() => {
-                toast.classList.add('translate-y-20', 'opacity-0');
-            }, 3000);
-        }
-    </script>
+      <div class="project-grid">
+        <div class="project-card">
+          <div class="project-top">
+            <h3>ML for predicting spectroscopic properties of transition-metal complexes</h3>
+            <span class="badge badge-active">Active</span>
+          </div>
+          <ul>
+            <li>Designed dative-bonded SMILES representations of transition-metal complexes for ML input.</li>
+            <li>Built &amp; curated a database of complexes and ran Gaussian calculations to extract electronic properties.</li>
+          </ul>
+          <div class="project-tags">
+            <span>RDKit</span><span>Gaussian</span><span>SMILES</span><span>scikit-learn</span>
+          </div>
+        </div>
+
+        <div class="project-card">
+          <div class="project-top">
+            <h3>ML analysis for binding-energy prediction on functionalized borophene</h3>
+            <span class="badge badge-done">Jun 2025</span>
+          </div>
+          <ul>
+            <li>Curated and preprocessed a dataset of DFT-computed binding energies for functionalized borophene surfaces.</li>
+            <li>Developed and benchmarked regression models to identify key structure-property relationships.</li>
+          </ul>
+          <div class="project-tags">
+            <span>DFT</span><span>VASP</span><span>Regression</span><span>Python</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ TALKS / CONFERENCES ============ -->
+  <section id="talks">
+    <div class="wrap reveal">
+      <div class="section-head">
+        <span class="section-tag mono">05 / TALKS</span>
+        <h2>Conferences &amp; seminars</h2>
+      </div>
+
+      <div class="talk-list">
+        <div class="talk-row">
+          <div class="talk-left">
+            <div class="talk-icon"><svg class="ic" viewBox="0 0 24 24"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/></svg></div>
+            <div>
+              <div class="talk-title">Materials Informatics: Fingerprints, GNNs and Transformer Models for Materials Design</div>
+              <div class="talk-org">Indian Institute of Technology, Madras</div>
+            </div>
+          </div>
+          <div class="talk-date">Jan 2025</div>
+        </div>
+
+        <div class="talk-row">
+          <div class="talk-left">
+            <div class="talk-icon"><svg class="ic" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg></div>
+            <div>
+              <div class="talk-title">Computational Chemistry Techniques — NPTEL+</div>
+              <div class="talk-org">Online</div>
+            </div>
+          </div>
+          <div class="talk-date">Jan 2025</div>
+        </div>
+
+        <div class="talk-row">
+          <div class="talk-left">
+            <div class="talk-icon"><svg class="ic" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg></div>
+            <div>
+              <div class="talk-title">Hands-On Workshop on Density Functional Theory (DFT) Calculations</div>
+              <div class="talk-org">Online</div>
+            </div>
+          </div>
+          <div class="talk-date">Sep 2024</div>
+        </div>
+
+        <div class="talk-row">
+          <div class="talk-left">
+            <div class="talk-icon"><svg class="ic" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg></div>
+            <div>
+              <div class="talk-title">Hands-On Workshop on Molecular Docking &amp; MD Simulation: From Theory and Practical</div>
+              <div class="talk-org">Online</div>
+            </div>
+          </div>
+          <div class="talk-date">Sep 2024</div>
+        </div>
+
+        <div class="talk-row">
+          <div class="talk-left">
+            <div class="talk-icon"><svg class="ic" viewBox="0 0 24 24"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/></svg></div>
+            <div>
+              <div class="talk-title">AI and Machine Learning in Material Science</div>
+              <div class="talk-org">Indian Institute of Technology, Madras</div>
+            </div>
+          </div>
+          <div class="talk-date">Jun 2024</div>
+        </div>
+
+        <div class="talk-row">
+          <div class="talk-left">
+            <div class="talk-icon"><svg class="ic" viewBox="0 0 24 24"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/></svg></div>
+            <div>
+              <div class="talk-title">Computational Methods for Solving Chemical Problems</div>
+              <div class="talk-org">National Institute of Technology, Trichy</div>
+            </div>
+          </div>
+          <div class="talk-date">Feb 2024</div>
+        </div>
+
+        <div class="talk-row">
+          <div class="talk-left">
+            <div class="talk-icon"><svg class="ic" viewBox="0 0 24 24"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/></svg></div>
+            <div>
+              <div class="talk-title">ASTON's Workshop on Mass Spectrometry</div>
+              <div class="talk-org">SRM Institute of Science and Technology</div>
+            </div>
+          </div>
+          <div class="talk-date">Aug 2023</div>
+        </div>
+      </div>
+      
+      <div style="margin-top: 32px; text-align: center; color: var(--ink-faint); font-style: italic; font-size: 0.95rem;">
+        atteneded or participated thats it
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ CERTIFICATIONS ============ -->
+  <section id="certs">
+    <div class="wrap reveal">
+      <div class="section-head">
+        <span class="section-tag mono">06 / CERTIFICATIONS</span>
+        <h2>Verified credentials</h2>
+      </div>
+
+      <div class="cert-grid">
+        <div class="cert-card">
+          <div class="cert-icon"><svg class="ic" viewBox="0 0 24 24"><path d="M12 15a4 4 0 1 0 0-8 4 4 0 0 0 0 8z"/><path d="M8.21 13.89 7 23l5-3 5 3-1.21-9.12"/></svg></div>
+          <div>
+            <div class="cert-title">QC101 — Quantum Computing &amp; QML</div>
+            <div class="cert-sub">UDEMY · DEC 2025</div>
+          </div>
+        </div>
+        <div class="cert-card">
+          <div class="cert-icon"><svg class="ic" viewBox="0 0 24 24"><path d="M12 15a4 4 0 1 0 0-8 4 4 0 0 0 0 8z"/><path d="M8.21 13.89 7 23l5-3 5 3-1.21-9.12"/></svg></div>
+          <div>
+            <div class="cert-title">IELTS Academic — Overall 7.0</div>
+            <div class="cert-sub">BRITISH COUNCIL · NOV 2025</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ CONTACT / FOOTER ============ -->
+  <footer id="contact">
+    <div class="wrap reveal">
+      <span class="section-tag mono">07 / CONTACT</span>
+      <h2 style="margin-top:14px;">Let's build something molecular.</h2>
+      <p class="section-lede">
+        Looking for an entry-level cheminformatics or computational chemistry role where I can learn fast, contribute early, and grow into the research I care about.
+      </p>
+
+      <div class="contact-row">
+        <a href="mailto:rs2627@srmist.edu.in" class="icon-link" aria-label="Email">
+          <svg class="ic" viewBox="0 0 24 24"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+        </a>
+        <a href="https://www.linkedin.com/in/sundaresanravi" target="_blank" class="icon-link" aria-label="LinkedIn">
+          <svg class="ic" viewBox="0 0 24 24"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect width="4" height="12" x="2" y="9"/><circle cx="4" cy="4" r="2"/></svg>
+        </a>
+      </div>
+
+      <div class="copyright">© 2026 Sundaresan Ravi · Built with curiosity, RDKit, and one too many DFT jobs.</div>
+    </div>
+  </footer>
+</div>
+
+<!-- ============ BLOG & TOOLS VIEW ============ -->
+<div id="blog-view" class="view-section">
+  <header class="blog-header">
+    <div class="wrap">
+      <span class="section-tag mono">LAB NOTES</span>
+      <h1>Notes from the <span class="accentword">bench</span> and the <span class="accentword">notebook</span>.</h1>
+      <p>
+        Workflows, experiments, and things I'm learning at the intersection of computational chemistry and machine learning — written up as I go.
+      </p>
+    </div>
+  </header>
+
+  <div class="wrap">
+    <div class="blog-layout">
+
+      <!-- ============ SIDEBAR / INDEX ============ -->
+      <aside class="blog-sidebar">
+        <div class="sidebar-label">Browse by topic</div>
+        <div class="topic-list">
+          <div class="topic-item">DFT &amp; electronic structure <span class="topic-count">0</span></div>
+          <div class="topic-item">Cheminformatics &amp; RDKit <span class="topic-count">0</span></div>
+          <div class="topic-item">Machine learning pipelines <span class="topic-count">0</span></div>
+          <div class="topic-item">Workshops &amp; conferences <span class="topic-count">0</span></div>
+          <div class="topic-item">Tools &amp; scripts <span class="topic-count">0</span></div>
+        </div>
+        <div class="sidebar-meta">
+          Nothing published yet — this index will fill in as posts go live. <a href="#contact" class="port-link">Get notified →</a>
+        </div>
+      </aside>
+
+      <!-- ============ MAIN / LOADING STATE ============ -->
+      <main class="blog-main">
+        <div class="loading-card">
+          <div class="loading-status">
+            <span class="spinner" aria-hidden="true"></span>
+            Blog is loading…
+          </div>
+
+          <div>
+            <div class="loading-title">First post compiling.</div>
+            <p class="loading-text">
+              I'm setting this section up to log workflows, scripts, and experiments as I build them — DFT runs, RDKit pipelines, and the odd debugging war story. Nothing's published yet, but the structure is ready and posts are on the way.
+            </p>
+          </div>
+
+          <div class="progress-track" aria-hidden="true">
+            <div class="progress-fill"></div>
+          </div>
+
+          <div class="console-log mono" aria-hidden="true">
+            <div><span class="ok">✓</span> blog index initialised</div>
+            <div><span class="ok">✓</span> topic categories set up</div>
+            <div><span class="pending">…</span> drafting first post <span class="dim">(DFT workflow notes)</span></div>
+            <div><span class="dim">— queued: RDKit SMILES pipeline walkthrough</span></div>
+          </div>
+
+          <div class="loading-cta">
+            <a href="#contact" class="btn btn-primary port-link">
+              <svg class="ic" viewBox="0 0 24 24" stroke="#0b0e0c"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+              Notify me when it's live
+            </a>
+            <a href="#top" class="btn btn-ghost port-link">
+              <svg class="ic" viewBox="0 0 24 24"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+              Back to portfolio
+            </a>
+          </div>
+        </div>
+      </main>
+
+    </div>
+  </div>
+
+  <footer class="blog-footer">
+    <div class="wrap">
+      <div class="copyright">© 2026 Sundaresan Ravi · Lab notes, compiling.</div>
+    </div>
+  </footer>
+</div>
+
+<script>
+  // Elements
+  const portfolioView = document.getElementById('portfolio-view');
+  const blogView = document.getElementById('blog-view');
+  const navBlogLink = document.getElementById('nav-blog-link');
+  const allBlogTriggers = document.querySelectorAll('a[href="#blog"]');
+  const portLinks = document.querySelectorAll('.port-link');
+
+  // Tab switching logic
+  function showBlog() {
+    portfolioView.classList.remove('active');
+    blogView.classList.add('active');
+    navBlogLink.classList.add('active');
+    window.scrollTo(0, 0);
+  }
+
+  function showPortfolio() {
+    blogView.classList.remove('active');
+    portfolioView.classList.add('active');
+    navBlogLink.classList.remove('active');
+  }
+
+  // Handle "Blog & Tools" clicks
+  allBlogTriggers.forEach(link => {
+    link.addEventListener('click', (e) => {
+      e.preventDefault();
+      showBlog();
+      history.pushState(null, null, '#blog');
+    });
+  });
+
+  // Handle portfolio section clicks
+  portLinks.forEach(link => {
+    link.addEventListener('click', (e) => {
+      const targetId = link.getAttribute('href');
+      
+      // If currently in the blog view, switch back before scrolling
+      if (blogView.classList.contains('active')) {
+        showPortfolio();
+        // Allow brief moment for view to render before scrolling
+        setTimeout(() => {
+          const el = document.querySelector(targetId);
+          if (el) el.scrollIntoView({ behavior: 'smooth' });
+        }, 50);
+      }
+    });
+  });
+
+  // Initialize view based on URL hash
+  if (window.location.hash === '#blog') {
+    showBlog();
+  }
+
+  // Scroll-reveal for sections (Works in portfolio)
+  const revealEls = document.querySelectorAll('.reveal');
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('in');
+        io.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.12 });
+  revealEls.forEach(el => io.observe(el));
+
+</script>
+
 </body>
 </html>
